@@ -397,7 +397,7 @@ function render(){
   const V=S.visited, nw=Object.keys(V.world).length, nc=Object.keys(V.china).length, nm=Object.keys(V.my).length, nt=S.trips.world.length+S.trips.china.length+S.trips.my.length;
   const cover=`<section id="cover">${im('cover','auto','＋ 换封面照片')}
    <div class="cv"><div>${ed('title','h1','','标题')}${ed('zh','div','zh','副标题')}
-     <div class="info glass">${ed('intro','p','','一句话')}<div class="stats"><div><b>${nw}</b><span>国家和地区</span></div><div><b>${nc}</b><span>省份</span></div><div><b>${nm}</b><span>马来西亚的州</span></div><div><b>${nt}</b><span>段旅程</span></div></div></div></div>
+     <div class="info glass">${ed('intro','p','','一句话')}<div class="stats"><div><b>${nw}</b><span>国家和地区</span></div><div><b>${nc}</b><span>省份</span></div><div><b>${nm}</b><span>马来西亚的州</span></div></div></div></div>
     <div class="stack">${[0,1,2].map(i=>im('hero.'+i+'.img',i===1?'3/4':'4/3','＋','tilt').replace('style="','style="--r:'+[-6,5,-1][i]+'deg;')).join('')}</div>
    </div></section>`;
   const tabs=`<div id="tabs"><div class="seg glass" role="tablist">
