@@ -283,6 +283,11 @@ body:not(.edit) .note-c .nm [data-k]:empty{display:none}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass{background:rgba(255,255,255,.88)}}
 .ro #dock,.ro #sEdit,.ro .eo,.ro .addc,.ro #newBoard,.ro #delBoard,.ro #shot,.ro .rk-note{display:none!important}
 .ro .tc{cursor:pointer;touch-action:auto}
+.newbox{padding:44px 40px 36px}.newbox .kick{font-size:12px;font-weight:700;letter-spacing:.12em;color:var(--accent)}.newbox h2{margin:6px 0 12px}.newbox>p{font-size:16px;color:#3a3a3c}
+.newbox ol{margin:20px 0 26px;padding-left:1.3em;display:grid;gap:10px;font-size:15px;color:#3a3a3c}.newbox a.gbtn{text-decoration:none}.newbox code{font-size:13px;background:rgba(0,0,0,.06);padding:1px 6px;border-radius:6px}
+#mk{position:fixed;z-index:70;right:20px;bottom:20px;min-height:46px;padding:0 20px;border-radius:999px;background:var(--ink);color:#fff;font-size:15px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.25)}#mk:hover{background:#000}
+.create #bSave{display:none!important}.create body:not(.edit) #dock #bDown{display:inline-flex}
+@media(max-width:600px){.newbox{padding:36px 22px 28px}#mk{right:14px;bottom:14px}}
 </style>
 </head>
 <body>
@@ -298,7 +303,8 @@ body:not(.edit) .note-c .nm [data-k]:empty{display:none}
 <script data-own="">
 {
 /* read-only for visitors; open with ?edit to edit */
-const RO=!/[?&]edit\b/.test(location.search);if(RO)document.documentElement.classList.add('ro');
+const CREATE=/[?&]create\b/.test(location.search),RO=!CREATE&&!/[?&]edit\b/.test(location.search),KEY=CREATE?'my-travel-book-v1':'collage-trip-v1';
+document.documentElement.classList.add(...(RO?['ro']:[]),...(CREATE?['create']:[]));
 const TPL=(()=>{const own=s=>[...document.querySelectorAll(s+'>[data-own]')].map(e=>e.outerHTML).join('\n');return{head:own('head'),body:own('body')}})();
 const REG={
  world:[['as','亚洲','#3f9a9f',[100,30]],['eu','欧洲','#6fb7b3',[15,50]],['af','非洲','#9cc9bd',[20,3]],['na','北美洲','#2f7f86',[-100,45]],['sa','南美洲','#83bfc3',[-60,-15]],['oc','大洋洲','#5aa9a0',[140,-25]]],
@@ -363,10 +369,14 @@ const rot=i=>[-4,3,-2,4,-3,2][i%6]+'deg';
 const placeNames=m=>m==='world'?GEO.globe:FLAT[m].feats;
 const regionOf=(m,n)=>placeNames(m).find(f=>f.n===n)?.r;
 
+function blankState(){const s=structuredClone(DEF);Object.assign(s,{rev:0,title:'My Travel Book',zh:'我的旅行手账',intro:'',cover:'',site:'',foot:'See you next trip.',footzh:'慢慢旅行，好好感受。'});
+  s.hero=s.hero.map(()=>({img:'',cap:''}));s.visited={world:{},china:{},my:{}};s.trips={world:[],china:[],my:[]};
+  s.notes={...structuredClone(DEF.notes),p:'想到什么就写一张便签。',items:[]};s.tiers={cur:0,v2:1,boards:[newBoard('我的城市 从夯到拉','',[],[])]};return s}
 function load(){
   let base={};try{base=JSON.parse($('data').textContent)}catch{}
   if(!base||typeof base!=='object'||!base.title)base=structuredClone(DEF);
-  try{const d=JSON.parse(localStorage.getItem('collage-trip-v1')||'null');if(d&&d.rev===base.rev&&d.state)return d.state}catch{}
+  if(CREATE){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&d.state)return d.state}catch{}return blankState()}
+  try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&d.rev===base.rev&&d.state)return d.state}catch{}
   return base}
 function norm(s){const d=structuredClone(DEF);
   if(Array.isArray(s.trips)){const w=[],c=[];s.trips.forEach(t=>(CN.has(t.place)?c:w).push(t));s.trips={world:w,china:c}}
@@ -378,7 +388,7 @@ function norm(s){const d=structuredClone(DEF);
   s.tiers.v2=1;
   s.notes={...structuredClone(d.notes),...(s.notes||{})};if(!Array.isArray(s.notes.items))s.notes.items=structuredClone(d.notes.items);
   return s}
-function draft(){try{localStorage.setItem('collage-trip-v1',JSON.stringify({rev:S.rev,state:S}))}catch{say('草稿太大，浏览器存不下了，请尽快保存或下载')}}
+function draft(){try{localStorage.setItem(KEY,JSON.stringify({rev:S.rev,state:S}))}catch{say('草稿太大，浏览器存不下了，请尽快保存或下载')}}
 function commit(){hist.push(JSON.stringify(S));if(hist.length>60)hist.shift();$('bUndo').disabled=false}
 function changed(){document.body.classList.add('dirty');draft();say('已存草稿，记得点「保存」')}
 
@@ -630,9 +640,13 @@ async function shot(){say('正在生成图片…');
 
 /* ---------- detail sheet ---------- */
 function openSheet(n){open=n;renderSheet();$('sheet').classList.add('open');document.body.style.overflow='hidden';setTimeout(()=>$('sbox').querySelector('.close')?.focus(),30)}
-function closeSheet(){const w=open;open=null;$('sheet').classList.remove('open');document.body.style.overflow='';if(w!=='__shot')rerenderPane()}
+function renderNew(){$('sbox').innerHTML=`<button class="close" type="button" aria-label="关闭">✕</button><div class="newbox"><p class="kick">CREATE YOUR OWN</p><h2>创建我的 Travel Book</h2>
+  <p>会打开一本空白的旅行手账。3D 地球、国内和马来西亚地图、从夯到拉排行、随笔便签，都可以换成你自己的文字和照片。</p>
+  <ol><li><b>只存在你自己的浏览器里</b>：不用注册，不会上传，也不会改动这本 Travel Book。</li><li><b>做好后点「保存到本地」</b>：会得到一个 .html 文件，双击就能打开，也可以直接发给朋友看。</li><li><b>以后想接着改</b>：再打开这个页面的「创建」就能继续。也可以打开你保存的文件，在地址后面加上 <code>?edit</code>。</li></ol>
+  <a class="gbtn pri" href="?create">开始创建 →</a></div>`}
+function closeSheet(){const w=open;open=null;$('sheet').classList.remove('open');document.body.style.overflow='';if(w!=='__shot'&&w!=='__new')rerenderPane()}
 function renderSheet(){
-  if(open==='__shot')return;if(String(open).startsWith('__c:')){renderCity(open.slice(4));return}const m=ver,n=open,v=S.visited[m][n];if(!v){closeSheet();return}
+  if(open==='__shot')return;if(open==='__new'){renderNew();return}if(String(open).startsWith('__c:')){renderCity(open.slice(4));return}const m=ver,n=open,v=S.visited[m][n];if(!v){closeSheet();return}
   const p=`visited.${m}.${n}`,r=regionOf(m,n);
   $('sbox').innerHTML=`<div class="hero">${im(p+'.img','16/8','＋ 换这张大图')}<button class="close" type="button" aria-label="关闭">✕</button></div>
    <div class="hd"><div><h2>${esc(n)}</h2><div class="meta">${esc(S.regions[m][r]?.t||'')} · 去过</div></div>
@@ -727,14 +741,21 @@ function docHtml(state){const j=JSON.stringify(state).replace(/</g,'\\u003c');
 $('bSave').onclick=async()=>{document.activeElement?.blur?.();
   if(!artifact){say('这里不能直接保存到网页。草稿已存在本浏览器，可以点「下载」导出文件。');return}
   const next=structuredClone(S);next.rev=(S.rev|0)+1;say('正在保存…');
-  try{await artifact.publish(docHtml(next));try{localStorage.removeItem('collage-trip-v1')}catch{}document.body.classList.remove('dirty');say('已保存')}
+  try{await artifact.publish(docHtml(next));try{localStorage.removeItem(KEY)}catch{}document.body.classList.remove('dirty');say('已保存')}
   catch(e){say(e?.code==='conflict'?'别处刚保存过，页面会刷新到最新版本':'没能保存：'+(e?.message||'你可能没有编辑权限'))}};
+const fileName=()=>CREATE?((S.title||'my-travel-book').replace(/[\\/:*?"<>|]+/g,'').trim()||'my-travel-book')+'.html':'my-travel.html';
 $('bDown').onclick=async()=>{document.activeElement?.blur?.();const html=docHtml(S);
-  if(downloads){try{await downloads.save({filename:'my-travel.html',data:html});say('已下载');return}catch{}}
-  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.download='my-travel.html';document.body.appendChild(a);a.click();a.remove();say('已开始下载 my-travel.html')}catch{say('当前环境不允许下载')}};
+  if(downloads){try{await downloads.save({filename:fileName(),data:html});say('已下载');return}catch{}}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.download=fileName();document.body.appendChild(a);a.click();a.remove();say(CREATE?`已保存到本地：${fileName()}，双击就能打开，也可以直接发给朋友`:'已开始下载 my-travel.html')}catch{say('当前环境不允许下载')}};
 
 function start(d){
   S=norm(load());
+  if(RO){const b=document.createElement('button');b.id='mk';b.type='button';b.textContent='＋ 创建我的 Travel Book';b.onclick=()=>openSheet('__new');document.body.appendChild(b)}
+  if(CREATE){$('bDown').textContent='保存到本地';const r=document.createElement('button');r.className='ed';r.type='button';r.textContent='清空重来';
+    r.onclick=()=>{if(!confirm('清空现在写的所有内容，从空白重新开始？'))return;try{localStorage.removeItem(KEY)}catch{}commit();S=norm(blankState());changed();rerender()};$('dock').insertBefore(r,$('bDown'));
+    if(navigator.canShare?.({files:[new File(['x'],'a.html',{type:'text/html'})]})){const sh=document.createElement('button');sh.type='button';sh.textContent='分享';
+      sh.onclick=async()=>{const html=docHtml(S);try{await navigator.share({files:[new File([html],fileName(),{type:'text/html'})],title:S.title})}catch{}};$('dock').insertBefore(sh,$('bEdit'))}
+    if(!d?.S){edit=true;setTimeout(()=>say('这是你自己的 Travel Book：点文字直接改，点照片换图。内容只存在这个浏览器里，做好后点「保存到本地」'),600)}}
   if(d&&d.S&&d.S.rev===S.rev){S=norm(d.S);ver=d.ver||ver;edit=!!d.edit}
   render();
   window.claude?.hot?.snapshot?.(()=>({S,ver,edit}));
