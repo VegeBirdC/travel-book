@@ -60,9 +60,9 @@ body:not(.edit) #dock .ed{display:none}
 @media(min-width:960px){.cv{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}}
 .cv h1{font-size:clamp(56px,9vw,124px);font-weight:700;letter-spacing:-.045em;line-height:.95;text-shadow:0 2px 30px rgba(0,0,0,.18)}
 .cv .zh{font-size:clamp(20px,2.4vw,28px);font-weight:500;margin-top:14px;letter-spacing:-.01em}
-.cv .info{margin-top:26px;padding:18px 22px;max-width:460px;color:#fff;background:rgba(255,255,255,.14)}
+.cv .info{margin-top:26px;padding:18px 26px 20px;width:fit-content;min-width:240px;max-width:460px;color:#fff;background:rgba(255,255,255,.14)}
 .cv .info p{font-size:16px}
-.stats{display:flex;gap:28px;margin-top:12px}
+.stats{display:flex;gap:40px;margin-top:12px}
 .stats b{display:block;font-size:30px;font-weight:600;letter-spacing:-.03em;line-height:1.1}
 .stats span{font-size:13px;opacity:.85}
 .stack{position:relative;height:clamp(300px,38vw,460px)}
@@ -397,7 +397,7 @@ function render(){
   const V=S.visited, nw=Object.keys(V.world).length, nc=Object.keys(V.china).length, nm=Object.keys(V.my).length, nt=S.trips.world.length+S.trips.china.length+S.trips.my.length;
   const cover=`<section id="cover">${im('cover','auto','＋ 换封面照片')}
    <div class="cv"><div>${ed('title','h1','','标题')}${ed('zh','div','zh','副标题')}
-     <div class="info glass">${ed('intro','p','','一句话')}<div class="stats"><div><b>${nw}</b><span>国家和地区</span></div><div><b>${nc}</b><span>省份</span></div><div><b>${nm}</b><span>马来西亚的州</span></div></div></div></div>
+     <div class="info glass">${ed('intro','p','','一句话')}<div class="stats"><div><b>${nw}</b><span>国家和地区</span></div><div><b>${nc}</b><span>中国省份</span></div></div></div></div>
     <div class="stack">${[0,1,2].map(i=>im('hero.'+i+'.img',i===1?'3/4':'4/3','＋','tilt').replace('style="','style="--r:'+[-6,5,-1][i]+'deg;')).join('')}</div>
    </div></section>`;
   const tabs=`<div id="tabs"><div class="seg glass" role="tablist">
